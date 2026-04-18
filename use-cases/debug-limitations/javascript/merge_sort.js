@@ -1,4 +1,4 @@
-// Buggy sorting function
+// Merge sort implementation
 function mergeSort(arr) {
     if (arr.length <= 1) return arr;
 
@@ -24,10 +24,10 @@ function merge(left, right) {
         }
     }
 
-    // Bug: Only one of these loops will execute
+    // Append any remaining items after one side is exhausted.
     while (i < left.length) {
         result.push(left[i]);
-        j++; // Bug: incrementing j instead of i
+        i++;
     }
 
     while (j < right.length) {

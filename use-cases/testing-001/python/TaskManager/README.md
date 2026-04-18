@@ -70,4 +70,12 @@ python cli.py stats
 
 ### Run the Tests
 
-TODO
+Run the unit tests using Python's unittest framework:
+
+```bash
+# Run all tests
+python -m unittest discover tests
+
+# Run tests with verbose output
+python -m unittest discover -v tests
+```

@@ -4,7 +4,7 @@ from models import TaskStatus, TaskPriority
 
 def merge_task_lists(local_tasks, remote_tasks):
     """
-    Merge two task lists with conflict resolution.
+    Merge two task dictionaries and classify the sync actions that follow.
 
     Args:
         local_tasks: Dictionary of tasks from local source {task_id: task}
@@ -12,12 +12,18 @@ def merge_task_lists(local_tasks, remote_tasks):
 
     Returns:
         tuple: (
-            merged tasks dictionary,
-            tasks to be created in remote,
-            tasks to be updated in remote,
-            tasks to be created in local,
-            tasks to be updated in local
+            merged_tasks,
+            to_create_remote,
+            to_update_remote,
+            to_create_local,
+            to_update_local
         )
+
+    Notes:
+        - If a task exists in only one source, this function keeps that version
+          and marks it for creation in the other source.
+        - If a task exists in both sources, conflict handling is delegated to
+          resolve_task_conflict().
     """
     merged_tasks = {}
     to_create_remote = {}
@@ -66,11 +72,17 @@ def merge_task_lists(local_tasks, remote_tasks):
 
 def resolve_task_conflict(local_task, remote_task):
     """
-    Resolve conflicts between two versions of the same task.
+    Resolve two versions of the same task into one merged task.
+
+    The merge policy is:
+        - Use the most recently updated values for most fields
+        - Prefer DONE over a non-completed status
+        - Merge tags using a set union so tags are not lost
+        - Return flags describing which side should be updated afterward
 
     Returns:
         tuple: (
-            merged task,
+            merged_task,
             should_update_local (bool),
             should_update_remote (bool)
         )

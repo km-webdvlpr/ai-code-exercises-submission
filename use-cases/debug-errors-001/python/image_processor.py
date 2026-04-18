@@ -4,20 +4,16 @@ from PIL import Image
 import os
 
 def load_and_process(image_path):
-    # Load the image
-    img = Image.open(image_path)
-
-    # Process the image - creates a very large array
-    # The dtype=float64 and large dimensions cause memory issues
-    image_data = [[[float(x) for x in range(64)] for _ in range(5000)] for _ in range(5000)]
-
-    return np.array(image_data)
+    # Load the image and convert it into a compact float32 RGB array.
+    with Image.open(image_path) as img:
+        processed = img.convert("RGB")
+        processed.thumbnail((1024, 1024))
+        return np.asarray(processed, dtype=np.float32) / 255.0
 
 def process_images(image_files):
     all_image_data = []
 
     for image_file in image_files:
-        # This adds a huge array to memory for each image without releasing previous ones
         all_image_data.append(load_and_process(image_file))
 
     return all_image_data
